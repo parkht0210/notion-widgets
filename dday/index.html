@@ -8,43 +8,113 @@
 html,body{background:transparent;height:100%}
 body{font-family:'Gaegu','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);display:flex;padding:8px 12px 12px 8px;min-height:100%;-webkit-font-smoothing:antialiased}
 .card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:4px 4px 0 var(--ink);width:100%;max-width:var(--max,420px);margin:auto;position:relative;overflow:hidden}
-.bar{height:30px;background:var(--c);border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:7px;padding:0 14px}
+.bar{height:30px;background:var(--c);border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:7px;padding:0 8px 0 14px}
 .bar i{width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
 .bar b{margin-left:auto;color:#fff;font-size:15px;font-weight:700;letter-spacing:.5px}
+.edit{font-family:inherit;font-size:14px;font-weight:700;height:22px;padding:0 9px;border:2px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);cursor:pointer;line-height:1}
+.edit:hover{background:var(--soft)}
 
 .wrap{padding:12px 20px 16px;text-align:center}
-.title{font-size:26px;font-weight:700}
+.title{font-size:26px;font-weight:700;overflow-wrap:anywhere}
 .num{font-size:66px;font-weight:700;line-height:1;color:var(--c);letter-spacing:-2px;margin:6px 0 4px;-webkit-text-stroke:1px var(--ink)}
 .num.done{color:#E43A2C}
 .date{font-size:20px;color:#555}
 .pill{display:inline-block;margin-top:8px;padding:2px 14px;border:2.5px solid var(--ink);border-radius:99px;background:var(--soft);font-size:18px;font-weight:700}
-@media (max-width:240px){.num{font-size:56px}.title{font-size:21px}.pill{display:none}}
+
+/* 설정 화면 */
+.form{display:none;padding:12px 18px 16px;text-align:left}
+.card.editing .wrap{display:none}
+.card.editing .form{display:block}
+.form label{display:block;font-size:18px;font-weight:700;margin:6px 0 3px}
+.form input{width:100%;font-family:inherit;font-size:19px;padding:5px 10px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);outline:none}
+.form input:focus{background:var(--soft)}
+.chk{display:flex!important;align-items:center;gap:7px;font-size:17px!important;margin-top:9px!important;cursor:pointer}
+.chk input{width:18px;height:18px;padding:0;accent-color:var(--c)}
+.btns{display:flex;gap:6px;margin-top:12px}
+.btns button{flex:1;font-family:inherit;font-size:18px;font-weight:700;height:36px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;cursor:pointer}
+.btns .save{background:var(--c);color:#fff}
+.btns button:hover{filter:brightness(.95)}
+.btns .reset{flex:0 0 auto;padding:0 12px;font-size:15px;color:#555}
+.msg{font-size:15px;color:#E43A2C;min-height:18px;margin-top:4px}
+@media (max-width:240px){.num{font-size:56px}.title{font-size:21px}.pill{display:none}.bar b{display:none}}
 </style></head>
 <body>
-<div class="card" style="--max:340px">
-  <div class="bar"><i></i><i></i><i></i><b>D-DAY</b></div>
+<div class="card" id="card" style="--max:340px">
+  <div class="bar"><i></i><i></i><i></i><b>D-DAY</b><button class="edit" id="ed" aria-label="디데이 설정">✎ 설정</button></div>
   <div class="wrap">
     <div class="title" id="ti"></div>
     <div class="num" id="n"></div>
     <div class="date" id="d"></div>
     <div class="pill" id="p"></div>
   </div>
+  <form class="form" id="f" autocomplete="off">
+    <label for="fi">이름</label>
+    <input id="fi" maxlength="20" placeholder="예) 여행, 시험, 100일">
+    <label for="fd">기준 날짜</label>
+    <input id="fd" type="date" required>
+    <label class="chk"><input type="checkbox" id="fc"> 기준 날을 1일로 세기 (기념일)</label>
+    <div class="msg" id="fm"></div>
+    <div class="btns">
+      <button type="button" class="reset" id="rs">초기화</button>
+      <button type="button" id="cc">취소</button>
+      <button type="submit" class="save">저장</button>
+    </div>
+  </form>
 </div>
 <script>
 const P=()=>{const q=new URLSearchParams(location.search);const c=q.get('color');if(c&&/^[0-9a-fA-F]{6}$/.test(c))document.documentElement.style.setProperty('--c','#'+c);if(q.get('shadow')==='0')document.querySelectorAll('.card').forEach(e=>e.style.boxShadow='none');return q;};
 const q=P();
-const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-let target;
-const ds=q.get('date');
-if(ds&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(ds)){const [y,m,d]=ds.split('-').map(Number);target=new Date(y,m-1,d);}
-else{target=new Date(today.getFullYear(),11,25);if(target<today)target=new Date(today.getFullYear()+1,11,25);}
-const title=q.get('title')||(ds?'그날까지':'크리스마스');
-const diff=Math.round((target-today)/86400000);
+const KEY='notionboy-dday:'+location.pathname;
 const W=['일','월','화','수','목','금','토'];
-document.getElementById('ti').textContent=title;
-const n=document.getElementById('n');
-n.textContent=diff>0?`D-${diff}`:diff===0?'D-DAY':`D+${-diff}`;
-if(diff<=0)n.classList.add('done');
-document.getElementById('d').textContent=`${target.getFullYear()}.${String(target.getMonth()+1).padStart(2,'0')}.${String(target.getDate()).padStart(2,'0')} (${W[target.getDay()]})`;
-document.getElementById('p').textContent=diff>0?(diff<=7?'거의 다 왔어!':'조금만 기다려!'):diff===0?'바로 오늘!':'벌써 지났어';
+const pad=v=>String(v).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{if(!s||!/^\d{4}-\d{1,2}-\d{1,2}$/.test(s))return null;const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);return isNaN(t)?null:t;};
+
+// 저장값 읽기/쓰기 (노션 앱·브라우저마다 따로 저장돼요)
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}};
+const save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));return true;}catch(e){return false;}};
+const clear=()=>{try{localStorage.removeItem(KEY);}catch(e){}};
+
+let mem=null; // 저장이 막힌 환경에서 쓰는 임시값
+function settings(){
+  const s=mem||load();
+  if(s&&parse(s.date))return {title:s.title||'그날까지',date:parse(s.date),count:!!s.count};
+  const ds=parse(q.get('date'));
+  if(ds)return {title:q.get('title')||'그날까지',date:ds,count:q.get('count')==='1'};
+  const now=new Date(),t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let x=new Date(t.getFullYear(),11,25);if(x<t)x=new Date(t.getFullYear()+1,11,25);
+  return {title:q.get('title')||'크리스마스',date:x,count:false};
+}
+
+function render(){
+  const s=settings();
+  const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const diff=Math.round((s.date-today)/86400000);
+  const n=document.getElementById('n');
+  document.getElementById('ti').textContent=s.title;
+  n.classList.toggle('done',diff<=0&&!s.count);
+  if(diff>0)n.textContent=`D-${diff}`;
+  else if(diff===0)n.textContent=s.count?'1일째':'D-DAY';
+  else n.textContent=s.count?`${-diff+1}일째`:`D+${-diff}`;
+  document.getElementById('d').textContent=`${s.date.getFullYear()}.${pad(s.date.getMonth()+1)}.${pad(s.date.getDate())} (${W[s.date.getDay()]})`;
+  document.getElementById('p').textContent=diff>0?(diff<=7?'거의 다 왔어!':'조금만 기다려!'):diff===0?'바로 오늘!':(s.count?'함께한 지 벌써!':'벌써 지났어');
+}
+
+const card=document.getElementById('card'), fi=document.getElementById('fi'), fd=document.getElementById('fd'), fc=document.getElementById('fc'), fm=document.getElementById('fm');
+function open(){const s=settings();fi.value=s.title;fd.value=ymd(s.date);fc.checked=s.count;fm.textContent='';card.classList.add('editing');fi.focus();}
+function close(){card.classList.remove('editing');render();}
+document.getElementById('ed').onclick=()=>card.classList.contains('editing')?close():open();
+document.getElementById('cc').onclick=close;
+document.getElementById('rs').onclick=()=>{clear();mem=null;close();};
+document.getElementById('f').onsubmit=e=>{
+  e.preventDefault();
+  if(!parse(fd.value)){fm.textContent='날짜를 골라 주세요';return;}
+  const v={title:fi.value.trim()||'그날까지',date:fd.value,count:fc.checked};
+  if(save(v))mem=null;else mem=v; // 저장이 막혀도 지금 화면에는 적용
+  close();
+};
+
+render();
+// 자정이 지나면 숫자가 바뀌도록 1분마다 다시 그리기
+setInterval(()=>{if(!card.classList.contains('editing'))render();},60000);
 </script></body></html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027년 진행률 위젯</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap');
+:root{--c:#1959C2;--ink:#111;--paper:#fff;--soft:#E0EBFC;--muted:#8A8A8A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;height:100%}
+body{font-family:'Gaegu','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);display:flex;padding:8px 12px 12px 8px;min-height:100%;-webkit-font-smoothing:antialiased}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:4px 4px 0 var(--ink);width:100%;max-width:var(--max,420px);margin:auto;position:relative;overflow:hidden}
+.bar{height:30px;background:var(--c);border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:7px;padding:0 14px}
+.bar i{width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.bar b{margin-left:auto;color:#fff;font-size:15px;font-weight:700;letter-spacing:.5px}
+
+.wrap{padding:16px 22px 20px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px}
+.lab{font-size:24px;font-weight:700;white-space:nowrap}
+.pct{font-size:52px;font-weight:700;color:var(--c);line-height:1;-webkit-text-stroke:1px var(--ink);white-space:nowrap}
+.pct small{font-size:26px}
+.track{margin-top:12px;height:34px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;position:relative}
+.fill{height:100%;transition:width .4s;background:repeating-linear-gradient(-45deg,var(--c) 0 12px,#3F7BE0 12px 24px);border-right:3px solid var(--ink);border-radius:99px 0 0 99px}
+.months{display:flex;justify-content:space-between;margin-top:5px;font-size:15px;color:var(--muted);padding:0 4px}
+.months span.on{color:var(--ink);font-weight:700}
+.foot{margin-top:10px;font-size:20px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.foot b{color:var(--c)}
+.fill.zero{width:0!important;border-right:none}
+.wait{font-size:44px}
+@media (max-width:300px){.months{display:none}.pct{font-size:40px}.lab{font-size:20px}}
+</style></head>
+<body>
+<div class="card" style="--max:440px">
+  <div class="bar"><i></i><i></i><i></i><b id="yb"></b></div>
+  <div class="wrap">
+    <div class="top"><div class="lab" id="lab"></div><div class="pct" id="pct"></div></div>
+    <div class="track"><div class="fill" id="f"></div></div>
+    <div class="months" id="ms"></div>
+    <div class="foot"><span id="a"></span><span id="b"></span></div>
+  </div>
+</div>
+<script>
+const P=()=>{const q=new URLSearchParams(location.search);const c=q.get('color');if(c&&/^[0-9a-fA-F]{6}$/.test(c))document.documentElement.style.setProperty('--c','#'+c);if(q.get('shadow')==='0')document.querySelectorAll('.card').forEach(e=>e.style.boxShadow='none');return q;};
+const q=P();
+// 기준 연도: 기본 2027, 주소에 ?year=2028 처럼 바꿀 수 있어요
+const Y=/^\d{4}$/.test(q.get('year')||'')?Number(q.get('year')):2027;
+function draw(){
+const n=new Date(),s=new Date(Y,0,1),e=new Date(Y+1,0,1);
+const total=Math.round((e-s)/86400000);
+const today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+const pct=document.getElementById('pct'),f=document.getElementById('f');
+document.getElementById('yb').textContent=Y+'년';
+const ms=on=>Array.from({length:12},(_,i)=>`<span class="${i===on?'on':''}">${i+1}</span>`).join('');
+if(n<s){ // 시작 전: 새해 카운트다운
+  const left=Math.round((s-today)/86400000);
+  document.getElementById('lab').textContent=`${Y}년까지`;
+  pct.innerHTML=`<span class="wait">D-${left}</span>`;
+  f.classList.add('zero');
+  document.getElementById('ms').innerHTML=ms(-1);
+  document.getElementById('a').innerHTML=`새해까지 <b>${left}</b>일`;
+  document.getElementById('b').innerHTML=`${Y}년은 <b>${total}</b>일`;
+  return;
+}
+f.classList.remove('zero');
+if(n>=e){ // 끝난 뒤
+  document.getElementById('lab').textContent=`${Y}년, 완주!`;
+  pct.innerHTML=`100<small>%</small>`;
+  f.style.width='100%';
+  document.getElementById('ms').innerHTML=ms(-1);
+  document.getElementById('a').innerHTML=`<b>${total}</b>일 모두 지났어요`;
+  document.getElementById('b').innerHTML=`수고했어요!`;
+  return;
+}
+const p=(n-s)/(e-s)*100;
+const dayNo=Math.floor((today-s)/86400000)+1;
+document.getElementById('lab').textContent=`${Y}년, 벌써`;
+pct.innerHTML=`${p.toFixed(1)}<small>%</small>`;
+f.style.width=Math.max(4,p)+'%';
+document.getElementById('ms').innerHTML=ms(n.getMonth());
+document.getElementById('a').innerHTML=`오늘 <b>${dayNo}</b>일째`;
+document.getElementById('b').innerHTML=`남은 날 <b>${total-dayNo}</b>일`;
+}
+draw();setInterval(draw,60000);
+</script></body></html>

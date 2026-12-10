@@ -8,12 +8,14 @@
 | 시계 | https://parkht0210.github.io/notion-widgets/clock/ |
 | 달력 | https://parkht0210.github.io/notion-widgets/calendar/ |
 | 디데이 | https://parkht0210.github.io/notion-widgets/dday/ |
-| 올해 진행률 | https://parkht0210.github.io/notion-widgets/year/ |
+| 올해 진행률 (매년 자동으로 넘어감) | https://parkht0210.github.io/notion-widgets/year/ |
+| 2027년 진행률 | https://parkht0210.github.io/notion-widgets/year2027/ |
 
 ## 옵션 (주소 뒤에 붙이기)
 - 모든 위젯: `?color=E11086` 포인트 색 바꾸기(# 없이 6자리), `?shadow=0` 그림자 끄기
 - 시계: `?h24=1` 24시간 표시
 - 달력: `?start=mon` 월요일 시작
+- 2027년 진행률: 2027년이 오기 전에는 새해 카운트다운(D-○), 2027년에는 진행률, 끝나면 100%를 보여줘요. `?year=2028`로 연도를 바꿀 수 있어요.
 - 디데이: 위젯 오른쪽 위 **✎ 설정**을 눌러 이름과 기준 날짜를 바로 바꿀 수 있어요. '기준 날을 1일로 세기'를 켜면 기념일처럼 'N일째'로 세요.
   - 설정은 그 기기·브라우저에 저장돼요. 노션 앱과 웹, 다른 기기에서는 따로 설정해야 해요.
   - 어디서나 같은 날짜로 보이게 하려면 주소에 `?title=여행&date=2027-01-20`(기념일은 `&count=1`)을 붙이세요. 기본값은 크리스마스예요.

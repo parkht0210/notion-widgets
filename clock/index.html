@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시계 위젯</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap');
+:root{--c:#1959C2;--ink:#111;--paper:#fff;--soft:#E0EBFC;--muted:#8A8A8A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;height:100%}
+body{font-family:'Gaegu','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);display:flex;padding:8px 12px 12px 8px;min-height:100%;-webkit-font-smoothing:antialiased}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:4px 4px 0 var(--ink);width:100%;max-width:var(--max,420px);margin:auto;position:relative;overflow:hidden}
+.bar{height:30px;background:var(--c);border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:7px;padding:0 14px}
+.bar i{width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.bar b{margin-left:auto;color:#fff;font-size:15px;font-weight:700;letter-spacing:.5px}
+
+.wrap{display:flex;align-items:center;gap:18px;padding:16px 20px 18px}
+svg.face{width:112px;height:112px;flex:none}
+.digi{min-width:0}
+.time{font-size:58px;font-weight:700;line-height:.95;letter-spacing:-1px;white-space:nowrap}
+.time .s{font-size:24px;color:var(--c);margin-left:4px}
+.ampm{font-size:20px;font-weight:700;color:var(--c);display:block;margin-bottom:2px}
+.date{font-size:22px;margin-top:6px;color:#333;white-space:nowrap}
+@media (max-width:330px){svg.face{display:none}.wrap{justify-content:center;text-align:center}}
+@media (max-width:220px){.time{font-size:44px}.date{font-size:18px}.bar b{display:none}}
+</style></head>
+<body>
+<div class="card" style="--max:420px">
+  <div class="bar"><i></i><i></i><i></i><b>지금 몇 시?</b></div>
+  <div class="wrap">
+    <svg class="face" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" fill="var(--soft)" stroke="#111" stroke-width="5"/>
+      <g id="ticks"></g>
+      <line id="h" x1="60" y1="60" x2="60" y2="32" stroke="#111" stroke-width="7" stroke-linecap="round"/>
+      <line id="m" x1="60" y1="60" x2="60" y2="18" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+      <line id="sec" x1="60" y1="68" x2="60" y2="16" stroke="var(--c)" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="60" cy="60" r="6" fill="#E43A2C" stroke="#111" stroke-width="2.5"/>
+    </svg>
+    <div class="digi">
+      <span class="ampm" id="ap"></span>
+      <div class="time"><span id="t">00:00</span><span class="s" id="s">00</span></div>
+      <div class="date" id="d"></div>
+    </div>
+  </div>
+</div>
+<script>
+const P=()=>{const q=new URLSearchParams(location.search);const c=q.get('color');if(c&&/^[0-9a-fA-F]{6}$/.test(c))document.documentElement.style.setProperty('--c','#'+c);if(q.get('shadow')==='0')document.querySelectorAll('.card').forEach(e=>e.style.boxShadow='none');return q;};
+const q=P();
+const h24=q.get('h24')==='1';
+const tk=document.getElementById('ticks');
+for(let i=0;i<12;i++){const a=i*30*Math.PI/180,r1=i%3?44:40;tk.innerHTML+=`<line x1="${60+r1*Math.sin(a)}" y1="${60-r1*Math.cos(a)}" x2="${60+47*Math.sin(a)}" y2="${60-47*Math.cos(a)}" stroke="#111" stroke-width="${i%3?2.5:4}" stroke-linecap="round"/>`;}
+const rot=(id,deg)=>document.getElementById(id).setAttribute('transform',`rotate(${deg} 60 60)`);
+const W=['일','월','화','수','목','금','토'];
+function tick(){const n=new Date(),H=n.getHours(),M=n.getMinutes(),S=n.getSeconds();
+  rot('h',(H%12)*30+M/2);rot('m',M*6+S/10);rot('sec',S*6);
+  const hh=h24?H:(H%12||12);
+  document.getElementById('ap').textContent=h24?'':(H<12?'오전':'오후');
+  document.getElementById('t').textContent=`${String(hh).padStart(2,'0')}:${String(M).padStart(2,'0')}`;
+  document.getElementById('s').textContent=String(S).padStart(2,'0');
+  document.getElementById('d').textContent=`${n.getMonth()+1}월 ${n.getDate()}일 ${W[n.getDay()]}요일`;}
+tick();setInterval(tick,1000);
+</script></body></html>

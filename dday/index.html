@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>디데이 위젯</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap');
+:root{--c:#1959C2;--ink:#111;--paper:#fff;--soft:#E0EBFC;--muted:#8A8A8A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;height:100%}
+body{font-family:'Gaegu','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);display:flex;padding:8px 12px 12px 8px;min-height:100%;-webkit-font-smoothing:antialiased}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:4px 4px 0 var(--ink);width:100%;max-width:var(--max,420px);margin:auto;position:relative;overflow:hidden}
+.bar{height:30px;background:var(--c);border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:7px;padding:0 14px}
+.bar i{width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.bar b{margin-left:auto;color:#fff;font-size:15px;font-weight:700;letter-spacing:.5px}
+
+.wrap{padding:12px 20px 16px;text-align:center}
+.title{font-size:26px;font-weight:700}
+.num{font-size:66px;font-weight:700;line-height:1;color:var(--c);letter-spacing:-2px;margin:6px 0 4px;-webkit-text-stroke:1px var(--ink)}
+.num.done{color:#E43A2C}
+.date{font-size:20px;color:#555}
+.pill{display:inline-block;margin-top:8px;padding:2px 14px;border:2.5px solid var(--ink);border-radius:99px;background:var(--soft);font-size:18px;font-weight:700}
+@media (max-width:240px){.num{font-size:56px}.title{font-size:21px}.pill{display:none}}
+</style></head>
+<body>
+<div class="card" style="--max:340px">
+  <div class="bar"><i></i><i></i><i></i><b>D-DAY</b></div>
+  <div class="wrap">
+    <div class="title" id="ti"></div>
+    <div class="num" id="n"></div>
+    <div class="date" id="d"></div>
+    <div class="pill" id="p"></div>
+  </div>
+</div>
+<script>
+const P=()=>{const q=new URLSearchParams(location.search);const c=q.get('color');if(c&&/^[0-9a-fA-F]{6}$/.test(c))document.documentElement.style.setProperty('--c','#'+c);if(q.get('shadow')==='0')document.querySelectorAll('.card').forEach(e=>e.style.boxShadow='none');return q;};
+const q=P();
+const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+let target;
+const ds=q.get('date');
+if(ds&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(ds)){const [y,m,d]=ds.split('-').map(Number);target=new Date(y,m-1,d);}
+else{target=new Date(today.getFullYear(),11,25);if(target<today)target=new Date(today.getFullYear()+1,11,25);}
+const title=q.get('title')||(ds?'그날까지':'크리스마스');
+const diff=Math.round((target-today)/86400000);
+const W=['일','월','화','수','목','금','토'];
+document.getElementById('ti').textContent=title;
+const n=document.getElementById('n');
+n.textContent=diff>0?`D-${diff}`:diff===0?'D-DAY':`D+${-diff}`;
+if(diff<=0)n.classList.add('done');
+document.getElementById('d').textContent=`${target.getFullYear()}.${String(target.getMonth()+1).padStart(2,'0')}.${String(target.getDate()).padStart(2,'0')} (${W[target.getDay()]})`;
+document.getElementById('p').textContent=diff>0?(diff<=7?'거의 다 왔어!':'조금만 기다려!'):diff===0?'바로 오늘!':'벌써 지났어';
+</script></body></html>

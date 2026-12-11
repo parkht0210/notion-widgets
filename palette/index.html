@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>노션걸 컬러 팔레트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap');
+:root{--c:#E11086;--ink:#111;--paper:#fff;--soft:#FDE7F3;--pink2:#F7A3C8;--yel:#FFD84D;--muted:#8A8A8A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent}
+body{font-family:'Gaegu','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);padding:8px 12px 12px 8px;-webkit-font-smoothing:antialiased}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:4px 4px 0 var(--ink);max-width:560px;margin:0 auto;overflow:hidden}
+.bar{height:32px;background:var(--c);border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:7px;padding:0 14px}
+.bar i{width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.bar b{margin-left:auto;color:#fff;font-size:16px;font-weight:700;letter-spacing:.5px}
+.in{padding:14px 16px 16px}
+h2{font-size:15px;font-weight:700;color:#555;margin:12px 0 6px;display:flex;align-items:center;gap:6px}
+h2:first-child{margin-top:0}
+h2 small{font-size:14px;font-weight:400;color:var(--muted)}
+
+/* 미리보기 */
+.pv{border:2.5px solid var(--ink);border-radius:16px;min-height:86px;display:flex;align-items:center;justify-content:center;padding:14px;background:
+ linear-gradient(45deg,#f6f6f4 25%,transparent 25%,transparent 75%,#f6f6f4 75%) 0 0/16px 16px,
+ linear-gradient(45deg,#f6f6f4 25%,#fff 25%,#fff 75%,#f6f6f4 75%) 8px 8px/16px 16px;overflow-x:auto;font-size:20px}
+.pv .katex{white-space:nowrap}
+.txt{width:100%;font-family:inherit;font-size:20px;padding:6px 12px;border:2.5px solid var(--ink);border-radius:12px;outline:none;margin-top:10px}
+.txt:focus{background:var(--soft)}
+
+/* 칩 버튼 */
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:inherit;font-size:17px;font-weight:700;padding:2px 12px;height:32px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);cursor:pointer;line-height:1}
+.chip:hover{background:var(--soft)}
+.chip.on{background:var(--c);color:#fff}
+.tabs .chip{flex:1;height:38px;font-size:19px}
+.tabs .chip .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);vertical-align:-1px;margin-left:5px}
+
+/* 팔레트 */
+.grp{margin-bottom:8px}
+.grp p{font-size:15px;color:#555;margin-bottom:4px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px}
+.sw button{aspect-ratio:1;border:2.5px solid var(--ink);border-radius:11px;cursor:pointer;position:relative;transition:transform .08s}
+.sw button:hover{transform:translateY(-2px)}
+.sw button.on::after{content:'♥';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;-webkit-text-stroke:1.2px var(--ink)}
+.sw button.none{background:linear-gradient(135deg,#fff 44%,#E43A2C 44%,#E43A2C 56%,#fff 56%)}
+.custom{display:flex;align-items:center;gap:8px;margin-top:4px}
+.custom input[type=color]{width:42px;height:36px;border:2.5px solid var(--ink);border-radius:11px;padding:2px;background:#fff;cursor:pointer}
+.custom .hex{width:110px;font-family:inherit;font-size:19px;padding:3px 10px;border:2.5px solid var(--ink);border-radius:11px;outline:none;text-transform:uppercase}
+.custom span{font-size:15px;color:var(--muted)}
+
+/* 결과 */
+.code{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:8px 10px;border:2.5px dashed var(--ink);border-radius:12px;background:#FAFAF8;color:#333;resize:none;height:56px;outline:none}
+.copy{display:block;width:100%;margin-top:8px;font-family:inherit;font-size:21px;font-weight:700;height:44px;border:2.5px solid var(--ink);border-radius:99px;background:var(--yel);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.copy:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.tip{font-size:15px;color:#555;margin-top:8px;line-height:1.35;text-align:center}
+.tip b{color:var(--c)}
+.credit{font-size:13px;color:var(--muted);text-align:right;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;font-size:17px;font-weight:700;padding:6px 16px;border-radius:99px;transition:.2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:360px){.in{padding:12px}.chip{font-size:15px;padding:2px 9px}.tabs .chip{font-size:17px}}
+</style></head>
+<body>
+<div class="card">
+  <div class="bar"><i></i><i></i><i></i><b>NOTIONGIRL PALETTE ♥</b></div>
+  <div class="in">
+    <h2>① 미리보기</h2>
+    <div class="pv" id="pv"></div>
+    <input class="txt" id="tx" maxlength="60" value="노션걸 컬러 팔레트" placeholder="색을 입힐 글자를 입력해요" aria-label="글자 입력">
+
+    <h2>② 무엇을 칠할까?</h2>
+    <div class="row tabs" id="tabs">
+      <button class="chip on" data-t="fg">글자색<span class="dot" id="dfg"></span></button>
+      <button class="chip" data-t="bg">배경색<span class="dot" id="dbg"></span></button>
+    </div>
+
+    <h2>③ 색 고르기 <small>— 노션 기본 10색 말고 원하는 색 전부!</small></h2>
+    <div id="pal"></div>
+    <div class="custom">
+      <input type="color" id="cp" value="#E11086" aria-label="직접 고르기">
+      <input class="hex" id="hx" maxlength="7" value="#E11086" aria-label="색 코드">
+      <span>직접 고르기 · 색 코드 입력</span>
+    </div>
+
+    <h2>④ 글씨체 · 크기 <small>(영어·숫자에 적용돼요)</small></h2>
+    <div class="row" id="fonts"></div>
+    <div class="row" id="sizes" style="margin-top:6px"></div>
+
+    <h2>⑤ 복사해서 붙여넣기</h2>
+    <textarea class="code" id="cd" readonly aria-label="수학 공식 코드"></textarea>
+    <button class="copy" id="cpbtn">공식 복사하기 ♥</button>
+    <p class="tip">노션에서 <b>/인라인 수학 공식</b> 입력 → 붙여넣기 → <b>완료</b>!</p>
+    <p class="credit">made by 노션걸 @notiongirl_</p>
+  </div>
+</div>
+<div class="toast" id="toast">복사 완료! 노션에 붙여넣어 봐 ♥</div>
+<script>
+const q=new URLSearchParams(location.search);
+{const c=q.get('color');if(c&&/^[0-9a-fA-F]{6}$/.test(c))document.documentElement.style.setProperty('--c','#'+c);
+ if(q.get('shadow')==='0')document.querySelector('.card').style.boxShadow='none';}
+
+const PAL=[
+ ['💗 노션걸 시그니처',['#E11086','#F7A3C8','#FDE7F3','#FFD84D','#F2B630','#8A17B8','#111111']],
+ ['🍬 러블리 파스텔',['#FFB5C2','#FFD6A5','#FDFFB6','#CAFFBF','#9BF6FF','#A0C4FF','#BDB2FF','#FFC6FF']],
+ ['⚡ 비비드 포인트',['#FF3B6B','#FF7A00','#FFC300','#00B86B','#00A6A6','#0091FF','#3D5AFE','#7B3FF2']],
+ ['🍂 차분한 무드',['#B85C5C','#C9846A','#B99A5B','#7F9C6B','#5E8C8C','#5B7DB1','#8A79AF','#9E7B6E']],
+ ['🖤 뉴트럴',['#3D3D3D','#6B6B6B','#A8A29E','#D6D3D1','#EDEDED','#F7F7F5','#FFFFFF']]
+];
+const FONTS=[['고딕','sf'],['명조','rm'],['굵게','bf'],['고딕 굵게','sfbf'],['기울임','it'],['타자기','tt']];
+const SIZES=[['보통',''],['크게','\\large'],['더 크게','\\Large'],['제일 크게','\\LARGE']];
+const KEY='notiongirl-palette';
+let st={fg:'#E11086',bg:'',font:'sf',size:'\\Large',t:'fg'};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+st.t='fg';
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const $=id=>document.getElementById(id);
+
+// 수학 공식 안에서 특별한 글자 처리
+function esc(s){return s.replace(/[\\{}$&#^_%~]/g,ch=>({'\\':'\\textbackslash{}','{':'\\{','}':'\\}','$':'\\$','&':'\\&','#':'\\#','^':'\\textasciicircum{}','_':'\\_','%':'\\%','~':'\\textasciitilde{}'}[ch]));}
+function wrapFont(t){switch(st.font){case 'rm':return `\\text{${t}}`;case 'bf':return `\\textbf{${t}}`;case 'sfbf':return `\\textsf{\\textbf{${t}}}`;case 'it':return `\\textit{${t}}`;case 'tt':return `\\texttt{${t}}`;default:return `\\textsf{${t}}`;}}
+function build(){
+  const t=esc($('tx').value||' ');
+  const pre=st.size?st.size:'';
+  if(st.bg)return `${pre}\\colorbox{${st.bg}}{${wrapFont(`\\textcolor{${st.fg}}{${t}}`)}}`;
+  return `${pre}\\color{${st.fg}}${wrapFont(t)}`;
+}
+
+function drawPal(){
+  const cur=st[st.t];
+  $('pal').innerHTML=PAL.map(([n,cs])=>`<div class="grp"><p>${n}</p><div class="sw">${
+    (st.t==='bg'&&n.includes('시그니처')?`<button class="none${cur===''?' on':''}" data-c="" title="배경 없음" aria-label="배경 없음"></button>`:'')+
+    cs.map(c=>`<button style="background:${c}" data-c="${c}" title="${c}" aria-label="${c}" class="${c===cur?'on':''}"></button>`).join('')}</div></div>`).join('');
+}
+function render(){
+  const code=build();
+  $('cd').value=code;
+  try{katex.render(code,$('pv'),{throwOnError:false,strict:false});}catch(e){$('pv').textContent=$('tx').value;}
+  $('dfg').style.background=st.fg;
+  $('dbg').style.background=st.bg||'#fff';
+  const c=st[st.t]||'#FFFFFF';$('cp').value=c;$('hx').value=c;
+  document.querySelectorAll('#tabs .chip').forEach(b=>b.classList.toggle('on',b.dataset.t===st.t));
+  document.querySelectorAll('#fonts .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===st.font));
+  document.querySelectorAll('#sizes .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===st.size));
+  drawPal();keep();
+}
+function pick(c){st[st.t]=c?c.toUpperCase():'';render();}
+
+$('fonts').innerHTML=FONTS.map(([n,v])=>`<button class="chip" data-v="${v}">${n}</button>`).join('');
+$('sizes').innerHTML=SIZES.map(([n,v])=>`<button class="chip" data-v="${v.replace(/"/g,'')}">${n}</button>`).join('');
+$('fonts').onclick=e=>{const b=e.target.closest('.chip');if(b){st.font=b.dataset.v;render();}};
+$('sizes').onclick=e=>{const b=e.target.closest('.chip');if(b){st.size=b.dataset.v;render();}};
+$('tabs').onclick=e=>{const b=e.target.closest('.chip');if(b){st.t=b.dataset.t;render();}};
+$('pal').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.c);};
+$('cp').oninput=e=>pick(e.target.value);
+$('hx').oninput=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){st[st.t]=v.toUpperCase();const p=e.target.selectionStart;render();e.target.setSelectionRange(p,p);}};
+$('tx').oninput=render;
+
+function toast(){const t=$('toast');t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1600);}
+$('cpbtn').onclick=async()=>{
+  const v=$('cd').value;
+  try{await navigator.clipboard.writeText(v);toast();return;}catch(e){}
+  const a=$('cd');a.focus();a.select();
+  try{if(document.execCommand('copy')){toast();return;}}catch(e){}
+  $('toast').textContent='코드를 길게 눌러 복사해 줘!';toast();
+};
+window.addEventListener('DOMContentLoaded',render);
+if(document.readyState!=='loading'&&window.katex)render();
+</script></body></html>

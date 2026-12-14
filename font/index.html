@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>노션 폰트 생성기 · 노션보이 & 노션걸</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap');
+:root{--c:#8A17B8;--ink:#111;--paper:#fff;--soft:#F1E3F8;--lime:#1CFF2B;--yel:#FFD84D;--muted:#8A8A8A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent}
+body{font-family:'Gaegu','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);padding:8px 12px 12px 8px;-webkit-font-smoothing:antialiased}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:4px 4px 0 var(--ink);max-width:620px;margin:0 auto;overflow:hidden}
+.bar{height:32px;background:var(--c);border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:7px;padding:0 14px}
+.bar i{width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.bar b{margin-left:auto;color:#fff;font-size:16px;font-weight:700;letter-spacing:.5px}
+.in{padding:14px 16px 16px}
+h2{font-size:15px;font-weight:700;color:#555;margin:14px 0 6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+h2:first-child{margin-top:0}
+h2 small{font-size:14px;font-weight:400;color:var(--muted)}
+
+/* 입력 + 미리보기 */
+.txt{width:100%;font-family:inherit;font-size:21px;padding:6px 12px;border:2.5px solid var(--ink);border-radius:12px;outline:none}
+.txt:focus{background:var(--soft)}
+.pv{border:2.5px solid var(--ink);border-radius:16px;min-height:84px;display:flex;align-items:center;justify-content:center;padding:14px;margin-top:8px;overflow-x:auto;font-size:20px;background:
+ linear-gradient(45deg,#f6f6f4 25%,transparent 25%,transparent 75%,#f6f6f4 75%) 0 0/16px 16px,
+ linear-gradient(45deg,#f6f6f4 25%,#fff 25%,#fff 75%,#f6f6f4 75%) 8px 8px/16px 16px}
+.pv .katex{white-space:nowrap}
+
+/* 칩 */
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:inherit;font-size:17px;font-weight:700;padding:2px 12px;height:32px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);cursor:pointer;line-height:1;display:inline-flex;align-items:center;gap:5px}
+.chip:hover{background:var(--soft)}
+.chip.on{background:var(--c);color:#fff}
+.chip .dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);display:inline-block}
+
+/* 폰트 카드 */
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px}
+.f{position:relative;border:2.5px solid var(--ink);border-radius:14px;background:#fff;cursor:pointer;padding:8px 10px 7px;text-align:left;font-family:inherit;color:var(--ink);display:flex;flex-direction:column;gap:4px;min-height:92px;transition:transform .08s}
+.f:hover{transform:translateY(-2px);background:#FCF8FE}
+.f.on{background:var(--soft);box-shadow:3px 3px 0 var(--c)}
+.f .no{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--c);border:2px solid var(--ink);border-radius:99px;padding:0 6px;line-height:16px;margin-right:4px;vertical-align:1px}
+.f .s{flex:1;display:flex;align-items:center;overflow:hidden;font-size:17px;min-height:40px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.f .s .katex{white-space:nowrap}
+.f .n{font-size:16px;font-weight:700;line-height:1.1}
+.f .n small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.f.on .n::after{content:' ✔ 복사됨';color:var(--c);font-size:14px}
+
+/* 결과 */
+.code{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:8px 10px;border:2.5px dashed var(--ink);border-radius:12px;background:#FAFAF8;color:#333;resize:none;height:56px;outline:none}
+.copy{display:block;width:100%;margin-top:8px;font-family:inherit;font-size:21px;font-weight:700;height:44px;border:2.5px solid var(--ink);border-radius:99px;background:var(--yel);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.copy:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.tip{font-size:15px;color:#555;margin-top:8px;line-height:1.4;text-align:center}
+.tip b{color:var(--c)}
+.note{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.35}
+.credit{font-size:13px;color:var(--muted);text-align:right;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;font-size:17px;font-weight:700;padding:6px 16px;border-radius:99px;transition:.2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:380px){.in{padding:12px}.fonts{grid-template-columns:1fr 1fr}.f .s{font-size:16px}.chip{font-size:15px;padding:2px 9px}}
+</style></head>
+<body>
+<div class="card">
+  <div class="bar"><i></i><i></i><i></i><b>NOTION FONT ✨ 노션보이 &amp; 노션걸</b></div>
+  <div class="in">
+    <h2>① 글자 입력 <small>— 영어·숫자가 제일 예쁘게 바뀌어요</small></h2>
+    <input class="txt" id="tx" maxlength="60" value="Notion Boy & Girl" placeholder="바꾸고 싶은 글자를 입력해요" aria-label="글자 입력">
+    <div class="pv" id="pv" aria-live="polite"></div>
+
+    <h2>② 크기 고르기</h2>
+    <div class="row" id="sizes"></div>
+
+    <h2>③ 글자색 <small>(선택)</small></h2>
+    <div class="row" id="colors"></div>
+
+    <h2>④ 폰트 고르기 <small>— 누르면 공식이 바로 복사돼요!</small></h2>
+    <div class="fonts" id="fonts"></div>
+    <p class="note">ABC 표시가 있는 폰트는 영어 <b>대문자</b> 전용이라 자동으로 대문자로 바꿔줘요.</p>
+
+    <h2>⑤ 복사된 공식</h2>
+    <textarea class="code" id="cd" readonly aria-label="수학 공식 코드"></textarea>
+    <button class="copy" id="cpbtn">공식 다시 복사하기 ✨</button>
+    <p class="tip">노션에서 <b>/수학 공식</b>(한 줄 크게) 또는 <b>/인라인 수학 공식</b>(글 중간) 입력 → 붙여넣기 → <b>완료</b>!</p>
+    <p class="credit">made by 노션보이 @notionboy_ &amp; 노션걸 @notiongirl_</p>
+  </div>
+</div>
+<div class="toast" id="toast">복사 완료! 노션에 붙여넣어 봐 ✨</div>
+<script>
+const q=new URLSearchParams(location.search);
+{const c=q.get('color');if(c&&/^[0-9a-fA-F]{6}$/.test(c))document.documentElement.style.setProperty('--c','#'+c);
+ if(q.get('shadow')==='0')document.querySelector('.card').style.boxShadow='none';}
+
+// 노션 수학 공식으로 쓸 수 있는 13가지 폰트
+// m: 'text' = 글자 모드, 'math' = 수학 모드(띄어쓰기·한글 처리 필요), up = 대문자 전용
+const FONTS=[
+ {k:'rm',  en:'Serif',             ko:'명조',             w:t=>`\\text{${t}}`,               m:'text'},
+ {k:'bf',  en:'Serif Bold',        ko:'굵은 명조',         w:t=>`\\textbf{${t}}`,             m:'text'},
+ {k:'it',  en:'Serif Italic',      ko:'기울인 명조',       w:t=>`\\textit{${t}}`,             m:'text'},
+ {k:'bfit',en:'Serif Bold Italic', ko:'굵게 기울인 명조',  w:t=>`\\textbf{\\textit{${t}}}`,   m:'text'},
+ {k:'sf',  en:'Sans Serif',        ko:'고딕',             w:t=>`\\textsf{${t}}`,             m:'text'},
+ {k:'sfbf',en:'Sans Serif Bold',   ko:'굵은 고딕',         w:t=>`\\textsf{\\textbf{${t}}}`,   m:'text'},
+ {k:'sfit',en:'Sans Serif Italic', ko:'기울인 고딕',       w:t=>`\\textsf{\\textit{${t}}}`,   m:'text'},
+ {k:'tt',  en:'Monospace',         ko:'타자기',            w:t=>`\\texttt{${t}}`,             m:'text'},
+ {k:'frak',en:'Gothic',            ko:'중세 고딕',         w:t=>`\\mathfrak{${t}}`,           m:'math'},
+ {k:'frakb',en:'Gothic Bold',      ko:'굵은 중세 고딕',     w:t=>`\\pmb{\\mathfrak{${t}}}`,    m:'math'},
+ {k:'bb',  en:'Blackboard Bold',   ko:'칠판 굵게 · ABC',   w:t=>`\\mathbb{${t}}`,             m:'math',up:1},
+ {k:'cal', en:'Calligraphic',      ko:'캘리그래피 · ABC',  w:t=>`\\mathcal{${t}}`,            m:'math',up:1},
+ {k:'scr', en:'Script',            ko:'필기체 · ABC',      w:t=>`\\mathscr{${t}}`,            m:'math',up:1}
+];
+const SIZES=[['본문',''],['제목 3','\\large'],['제목 2','\\Large'],['제목 1','\\LARGE']];
+const COLORS=[['기본',''],['보라','#8A17B8'],['노션보이 파랑','#1959C2'],['노션걸 분홍','#E11086'],['빨강','#E03E3E'],['회색','#787774']];
+const KEY='notion-font-station';
+let st={t:'Notion Boy & Girl',size:'\\Large',color:'',font:''};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const $=id=>document.getElementById(id);
+
+// 글자 모드에서 특별한 글자 처리
+function escText(s){return s.replace(/[\\{}$&#^_%~]/g,ch=>({'\\':'\\textbackslash{}','{':'\\{','}':'\\}','$':'\\$','&':'\\&','#':'\\#','^':'\\textasciicircum{}','_':'\\_','%':'\\%','~':'\\textasciitilde{}'}[ch]));}
+// 수학 모드: 영어·숫자는 그대로, 띄어쓰기는 '\ ', 한글 등 다른 글자는 \text{}로 감싸기
+function escMath(s){
+  let out='',buf='';
+  const flush=()=>{if(buf){out+=`\\text{${escText(buf)}}`;buf='';}};
+  for(const ch of s){
+    if(/[A-Za-z0-9]/.test(ch)){flush();out+=ch;}
+    else if(ch===' '){flush();out+='\\ ';}
+    else if(/[.,:;!?()\[\]+\-=\/'*<>|]/.test(ch)){flush();out+=ch==='\''?'\\text{\'}':ch;}
+    else buf+=ch;
+  }
+  flush();return out||'\\ ';
+}
+function code(f){
+  let t=st.t||' ';
+  if(f.up)t=t.toUpperCase();
+  const body=f.m==='math'?f.w(escMath(t)):f.w(escText(t));
+  const col=st.color?`\\color{${st.color}}`:'';
+  return `${st.size}${col}${body}`;
+}
+function kt(tex,el){try{katex.render(tex,el,{throwOnError:false,strict:false});}catch(e){el.textContent=st.t;}}
+
+function drawFonts(){
+  $('fonts').innerHTML=FONTS.map((f,i)=>`<button class="f${f.k===st.font?' on':''}" data-k="${f.k}" aria-label="${f.en} ${f.ko}"><span class="s" id="s_${f.k}"></span><span class="n"><span class="no">${i+1}</span>${f.en}<small>${f.ko}</small></span></button>`).join('');
+  FONTS.forEach(f=>{const c=code(f).replace(/^\\(LARGE|Large|large)/,'');kt(c,$('s_'+f.k));});
+}
+function render(redraw=true){
+  const f=FONTS.find(x=>x.k===st.font)||FONTS[4];
+  const c=code(f);
+  $('cd').value=st.font?c:'';
+  kt(c,$('pv'));
+  document.querySelectorAll('#sizes .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===st.size));
+  document.querySelectorAll('#colors .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===st.color));
+  if(redraw)drawFonts();
+  keep();
+}
+
+$('sizes').innerHTML=SIZES.map(([n,v])=>`<button class="chip" data-v="${v}">${n}</button>`).join('');
+$('colors').innerHTML=COLORS.map(([n,v])=>`<button class="chip" data-v="${v}">${v?`<span class="dot" style="background:${v}"></span>`:''}${n}</button>`).join('');
+$('sizes').onclick=e=>{const b=e.target.closest('.chip');if(b){st.size=b.dataset.v;render();}};
+$('colors').onclick=e=>{const b=e.target.closest('.chip');if(b){st.color=b.dataset.v;render();}};
+$('fonts').onclick=e=>{const b=e.target.closest('.f');if(!b)return;st.font=b.dataset.k;render();copy();};
+$('tx').value=st.t;
+$('tx').oninput=e=>{st.t=e.target.value;render();};
+
+function toast(msg){const t=$('toast');if(msg)t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1700);}
+async function copy(){
+  if(!st.font){toast('먼저 ④에서 폰트를 골라 줘!');return;}
+  const v=$('cd').value;
+  try{await navigator.clipboard.writeText(v);toast('복사 완료! 노션에 붙여넣어 봐 ✨');return;}catch(e){}
+  const a=$('cd');a.focus();a.select();
+  try{if(document.execCommand('copy')){toast('복사 완료! 노션에 붙여넣어 봐 ✨');return;}}catch(e){}
+  toast('아래 코드를 길게 눌러 복사해 줘!');
+}
+$('cpbtn').onclick=copy;
+function start(){render();}
+window.addEventListener('DOMContentLoaded',()=>{if(window.katex)start();else window.addEventListener('load',start);});
+if(document.readyState!=='loading'&&window.katex)start();
+</script></body></html>
